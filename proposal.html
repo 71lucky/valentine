@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Forever With You ❤️</title>
+<style>
+body{
+  margin:0;
+  overflow:hidden;
+  font-family:sans-serif;
+  background:black;
+}
+.background{
+  position:fixed;
+  width:100%;
+  height:100%;
+  z-index:0;
+}
+.background img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  filter:brightness(0.6);
+}
+canvas{
+  position:fixed;
+  top:0;
+  left:0;
+  z-index:5;
+  pointer-events:none;
+}
+.content{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  text-align:center;
+  color:white;
+  z-index:10;
+}
+button{
+  padding:15px 40px;
+  border:none;
+  border-radius:40px;
+  font-size:1.2em;
+  margin:20px;
+  cursor:pointer;
+}
+#yes{background:gold;color:black;}
+#no{background:red;color:white;position:absolute;}
+#ring{
+  font-size:120px;
+  display:none;
+  animation:pulse 1s infinite alternate;
+}
+@keyframes pulse{
+  from{transform:scale(1);}
+  to{transform:scale(1.2);}
+}
+#present{
+  display:none;
+  font-size:100px;
+  animation:openBox 2s forwards;
+}
+@keyframes openBox{
+  from{transform:scale(0.5) rotate(0deg);}
+  to{transform:scale(1) rotate(10deg);}
+}
+#letter{
+  display:none;
+  background:rgba(255,255,255,0.9);
+  color:#ff4e8b;
+  padding:20px;
+  border-radius:15px;
+  width:60%;
+  margin:20px auto;
+  font-size:1.2em;
+  animation:fadeIn 3s ease-in-out forwards;
+}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+#letter h2{
+  text-shadow: 0 0 10px #ff4e8b, 0 0 20px #ff4e8b, 0 0 30px #ff4e8b;
+  animation: glow 2s infinite alternate;
+}
+@keyframes glow{
+  from { text-shadow: 0 0 5px #ff4e8b,0 0 10px #ff4e8b; }
+  to { text-shadow: 0 0 20px #ff4e8b,0 0 40px #ff4e8b; }
+}
+.heart{
+  position: fixed;
+  font-size: 30px;
+  color: pink;
+  opacity: 0.7;
+  pointer-events: none;
+  animation: floatUp linear infinite;
+}
+@keyframes floatUp{
+  0%{transform: translateY(0) scale(1);}
+  100%{transform: translateY(-100vh) scale(0.5);}
+}
+</style>
+</head>
+<body>
+
+<div class="background">
+  <img src="photos/abby3.jpg">
+</div>
+
+<canvas id="canvas"></canvas>
+
+<div class="content">
+  <h1>Engineer Abby Cheptoo Mutai ❤️</h1>
+  <h2>Will You be my Valentine?</h2>
+
+  <button id="yes" onclick="celebrate()">YES 💕</button>
+  <button id="no" onmouseover="move()">NO 😅</button>
+
+  <div id="ring">💍</div>
+  <div id="present">🎁</div>
+  <div id="letter">
+    <h2>Always Remember This my love 💌</h2>
+    <p>Abby, you are my destiny, my brightest star, and the most beautiful chapter of my life.  
+    Every moment with you feels like a blessing. I love you endlessly, today and forever. ❤️</p>
+  </div>
+</div>
+
+<script>
+// NO button dodge
+const btnNo = document.getElementById("no");
+function move(){
+  btnNo.style.top = Math.random()*70 + "vh";
+  btnNo.style.left = Math.random()*70 + "vw";
+}
+
+// Floating hearts
+function createHearts(){
+  const heart = document.createElement("div");
+  heart.className = "heart";
+  heart.style.left = Math.random()*100 + "vw";
+  heart.style.fontSize = (20+Math.random()*30) + "px";
+  heart.innerText = "❤️";
+  document.body.appendChild(heart);
+  setTimeout(()=>heart.remove(), 8000);
+}
+setInterval(createHearts, 800);
+
+// Canvas fireworks
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+let particles = [];
+
+// Heart-shaped particle drawing
+function drawParticle(p){
+  ctx.fillStyle = p.color;
+  ctx.beginPath();
+  ctx.moveTo(p.x, p.y);
+  ctx.bezierCurveTo(p.x, p.y-3, p.x-5, p.y-5, p.x-5, p.y);
+  ctx.bezierCurveTo(p.x-5, p.y+5, p.x, p.y+7, p.x, p.y+10);
+  ctx.bezierCurveTo(p.x, p.y+7, p.x+5, p.y+5, p.x+5, p.y);
+  ctx.bezierCurveTo(p.x+5, p.y-5, p.x, p.y-3, p.x, p.y);
+  ctx.fill();
+}
+
+// Fireworks launch
+function launchFireworks(){
+  for(let i=0;i<5;i++){
+    setTimeout(()=>{
+      let centerX = Math.random()*canvas.width;
+      let centerY = Math.random()*canvas.height*0.6;
+      for(let j=0;j<150;j++){
+        particles.push({
+          x: centerX,
+          y: centerY,
+          dx: (Math.random()-0.5)*8,
+          dy: (Math.random()-0.5)*8,
+          size: Math.random()*4 + 2,
+          color: `hsl(${Math.random()*360}, 100%, 70%)`,
+          life: 100
+        });
+      }
+    }, i*600);
+  }
+  animate();
+}
+
+// Animate particles
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach((p)=>{
+    drawParticle(p);
+    p.x += p.dx;
+    p.y += p.dy;
+    p.dy += 0.03; // gravity
+    p.life--;
+    p.size *= 0.97;
+  });
+  particles = particles.filter(p=>p.life>0);
+  if(particles.length>0){
+    requestAnimationFrame(animate);
+  }
+}
+
+// Celebrate function with interactive song
+function celebrate(){
+  document.getElementById("ring").style.display="block";
+  document.getElementById("present").style.display="block";
+  document.getElementById("letter").style.display="block";
+
+  // Ask about the dedicated song
+  const playSong = confirm("Abby ❤️, do you want to listen to your dedicated song? comback to this page as the song plays baby");
+  if(playSong){
+    // Open YouTube video in a new tab
+    window.open("https://www.youtube.com/watch?v=1ho0ixDMsos", "_blank");
+  }
+
+  launchFireworks();
+}
+
+// Resize canvas on window resize
+window.addEventListener('resize',()=>{
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+</script>
+
+</body>
+</html>
